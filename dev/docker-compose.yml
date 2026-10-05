@@ -1,0 +1,38 @@
+# Local WordPress for testing the TFP plugins. Matches the live stack (PHP 8.3, MariaDB 10.6).
+# Start: docker compose up -d   Site: http://localhost:8088 (admin / admin)   WP-CLI: docker compose run --rm cli wp ...
+services:
+  db:
+    image: mariadb:10.6
+    environment:
+      MARIADB_ROOT_PASSWORD: root
+      MARIADB_DATABASE: wp
+      MARIADB_USER: wp
+      MARIADB_PASSWORD: wp
+  wordpress:
+    image: wordpress:php8.3-apache
+    depends_on: [db]
+    ports: ["8088:80"]
+    environment:
+      WORDPRESS_DB_HOST: db
+      WORDPRESS_DB_USER: wp
+      WORDPRESS_DB_PASSWORD: wp
+      WORDPRESS_DB_NAME: wp
+    volumes:
+      - wp:/var/www/html
+      - ../tfp-insights:/var/www/html/wp-content/plugins/tfp-insights
+      - ./mu:/var/www/html/wp-content/mu-plugins
+  cli:
+    image: wordpress:cli-php8.3
+    depends_on: [db, wordpress]
+    user: "33:33"
+    environment:
+      WORDPRESS_DB_HOST: db
+      WORDPRESS_DB_USER: wp
+      WORDPRESS_DB_PASSWORD: wp
+      WORDPRESS_DB_NAME: wp
+    volumes:
+      - wp:/var/www/html
+      - ../tfp-insights:/var/www/html/wp-content/plugins/tfp-insights
+      - ./mu:/var/www/html/wp-content/mu-plugins
+volumes:
+  wp:

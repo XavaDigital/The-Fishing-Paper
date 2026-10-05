@@ -1,0 +1,11 @@
+# Client data: kept out of the (public) repo.
+dev/adsanity-export.json
+*.csv
+
+# Plugin builds: rebuild from the folders.
+*.zip
+
+# Local leftovers
+dev/*.out
+.DS_Store
+Thumbs.db
